@@ -131,7 +131,7 @@ func (c *CalidumService) SendGithubPRRpcRequest(ctx context.Context, body []byte
 	}
 
 	resp, err := c.githubProviderService.FetchPR(ctx, &github_provider.FetchPRRequest{
-		UserUID: data.UserUID,
+		Club: data.GetClub(),
 	})
 	if err != nil {
 		return jsonResponse, fmt.Errorf("error sending rpc request to Github provider: %s Response: %s", err.Error(), resp)
@@ -166,18 +166,18 @@ func (c *CalidumService) SendCedilleUserRpcRequest(ctx context.Context, body []b
 
 func (c *CalidumService) SendClusterRpcRequest(ctx context.Context, body []byte) (resp []byte, err error) {
 
-	var data *cluster_provider.UserResourceRequest
+	var data *cluster_provider.DeploymentRequest
 	if err = json.Unmarshal(body, &data); err != nil {
 		return resp, fmt.Errorf("error binding JSON data to gRPC cluster object: %s", err.Error())
 	}
 
-	response, err := c.clusterProviderService.GetUserResources(ctx, &cluster_provider.UserResourceRequest{
-		UserUID: data.UserUID,
+	response, err := c.clusterProviderService.GetDeployments(ctx, &cluster_provider.DeploymentRequest{
+		Club: data.Club,
 	})
 	if err != nil {
 		return resp, fmt.Errorf("error sending rpc request to cluster provider: %s Response: %s", err.Error(), resp)
 	}
-	resp = []byte(response.GetUserResourcesResponse())
+	resp = []byte(response.GetResourcesResponse())
 
 	return resp, nil
 }

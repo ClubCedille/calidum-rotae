@@ -23,7 +23,7 @@ const (
 
 type FetchPRRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserUID       string                 `protobuf:"bytes,1,opt,name=UserUID,proto3" json:"UserUID,omitempty"`
+	Club          string                 `protobuf:"bytes,1,opt,name=Club,proto3" json:"Club,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -58,9 +58,9 @@ func (*FetchPRRequest) Descriptor() ([]byte, []int) {
 	return file_github_provider_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *FetchPRRequest) GetUserUID() string {
+func (x *FetchPRRequest) GetClub() string {
 	if x != nil {
-		return x.UserUID
+		return x.Club
 	}
 	return ""
 }
@@ -317,9 +317,9 @@ var File_github_provider_proto protoreflect.FileDescriptor
 
 const file_github_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x15github_provider.proto\x12\x0fgithub_provider\"*\n" +
-	"\x0eFetchPRRequest\x12\x18\n" +
-	"\aUserUID\x18\x01 \x01(\tR\aUserUID\"A\n" +
+	"\x15github_provider.proto\x12\x0fgithub_provider\"$\n" +
+	"\x0eFetchPRRequest\x12\x12\n" +
+	"\x04Club\x18\x01 \x01(\tR\x04Club\"A\n" +
 	"\x0fFetchPRResponse\x12.\n" +
 	"\x12ActiveUserRequests\x18\x01 \x01(\tR\x12ActiveUserRequests\"`\n" +
 	"\x10WorkflowResponse\x12$\n" +

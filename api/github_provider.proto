@@ -6,7 +6,7 @@ package github_provider;
 //import "provider.proto";
 
 message FetchPRRequest {
-	string UserUID = 1;
+	string Club = 1;
 }
 
 message FetchPRResponse {
@@ -36,10 +36,10 @@ message CedilleUserRequest {
 
 
 service GithubProvider {
-	// Get User pull requests
+	// Get club pull requests
 	rpc FetchPR(FetchPRRequest) returns (FetchPRResponse);
 
-    // Add new outlines
+    // Add new deployments
     rpc RequestDeployment(DeploymentRequest) returns (WorkflowResponse);
 
     // Add new user to CEDILLE
