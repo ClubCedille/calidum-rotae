@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	cluster_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider"
@@ -15,6 +16,11 @@ const (
 	CLUB_LABEL = "k8s.cedille.club/club"
 )
 
+type Deployment struct {
+	Name                string `json:"name"`
+	AvailableReplicas   int32  `json:"availableReplicas"`
+	UnavailableReplicas int32  `json:"unavailableReplicas"`
+}
 type Server struct {
 	cluster_provider.ClusterProviderServer
 	dev        bool
@@ -69,7 +75,7 @@ func (server *Server) restConfig() (*rest.Config, error) {
 	).ClientConfig()
 }
 
-func (server *Server) GetClubResources(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetDeploymentsResponse, error) {
+func (server *Server) GetDeployments(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetDeploymentsResponse, error) {
 	club := message.GetClub()
 	resp := ""
 
@@ -83,10 +89,27 @@ func (server *Server) GetClubResources(ctx context.Context, message *cluster_pro
 		LabelSelector: fmt.Sprintf("%s=%s", CLUB_LABEL, club),
 	}
 
-	pods, err := clientset.CoreV1().Pods(metav1.NamespaceAll).List(ctx, opts)
+	// pods, err := clientset.CoreV1().Pods(metav1.NamespaceAll).List(ctx, opts)
+	deployments, err := clientset.AppsV1().Deployments(metav1.NamespaceAll).List(ctx, opts)
 	if err != nil {
 		return &cluster_provider.GetDeploymentsResponse{}, fmt.Errorf("Error encountered: %s", err)
 	}
-	resp = pods.String()
+
+	items := make([]Deployment, 0, len(deployments.Items))
+	for _, d := range deployments.Items {
+		items = append(items,
+			Deployment{
+				AvailableReplicas:   d.Status.AvailableReplicas,
+				UnavailableReplicas: d.Status.UnavailableReplicas,
+				Name:                d.Name,
+			})
+	}
+
+	respBytes, err := json.Marshal(items)
+	if err != nil {
+		return &cluster_provider.GetDeploymentsResponse{}, fmt.Errorf("error encoding deployments: %w", err)
+	}
+
+	resp = string(respBytes)
 	return &cluster_provider.GetDeploymentsResponse{ResourcesResponse: resp}, nil
 }
