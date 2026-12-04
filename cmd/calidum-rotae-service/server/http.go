@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/clubcedille/calidum-rotae-backend/cmd/calidum-rotae-service/config"
+	_ "github.com/clubcedille/calidum-rotae-backend/cmd/calidum-rotae-service/docs"
 	"github.com/clubcedille/calidum-rotae-backend/cmd/calidum-rotae-service/instrumentation"
 	"github.com/clubcedille/calidum-rotae-backend/pkg/calidum"
 	"github.com/clubcedille/logger"
@@ -17,6 +18,8 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/viper"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -82,6 +85,9 @@ func initHTTPServerHandler(ctx context.Context, v *viper.Viper, services calidum
 	// Create the calidum rotae tracer
 	calidumRotaeTracer := instrumentation.Traces{}
 	calidumRotaeTracer.CalidumRotaeTracer = otel.Tracer(CALIDUM_ROTAE_TRACER_NAME)
+
+	// Serve the generated OpenAPI documentation and Swagger UI.
+	g.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	g.POST("/", func(g *gin.Context) { defaultPostRequest(g, services, calidumRotaeTracer) })
 	g.POST(DISCORD_POST_REQUEST, func(g *gin.Context) { discordPostRequest(g, services, calidumRotaeTracer) })
@@ -286,7 +292,19 @@ func sendCedilleUserRpcRequestWithSpan(ctx context.Context, g *gin.Context, body
 	return ctx
 }
 
-// Send only an email
+// emailPostRequest sends an email.
+//
+//	@Summary		Send an email
+//	@Description	Sends an email through the email provider.
+//	@Tags			email
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.MessageRequest	true	"Email details"
+//	@Success		200		{string}	string					"OK"
+//	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse	"Provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/email [post]
 func emailPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -307,7 +325,19 @@ func emailPostRequest(g *gin.Context, services calidum.CalidumClient, tracer ins
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
-// Send only a discord message
+// discordPostRequest sends a Discord notification.
+//
+//	@Summary		Send a Discord notification
+//	@Description	Sends a message to the configured Discord webhook.
+//	@Tags			discord
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.MessageRequest	true	"Discord message details"
+//	@Success		200		{string}	string					"OK"
+//	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse	"Provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/discord [post]
 func discordPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -328,6 +358,19 @@ func discordPostRequest(g *gin.Context, services calidum.CalidumClient, tracer i
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
+// shellPostRequest runs a command through the shell provider.
+//
+//	@Summary		Run a shell command
+//	@Description	Sends a command to the shell provider and returns its output.
+//	@Tags			shell
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.ShellCommandRequest	true	"Command to run"
+//	@Success		200		{object}	server.Response				"Command output"
+//	@Failure		401		{object}	server.ErrorResponse		"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse		"Provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/command [post]
 func shellPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -348,6 +391,19 @@ func shellPostRequest(g *gin.Context, services calidum.CalidumClient, tracer ins
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
+// clusterPostRequest returns the Kubernetes deployments of a club.
+//
+//	@Summary		Get club deployments
+//	@Description	Returns the Kubernetes deployment status for a club as a JSON-encoded string.
+//	@Tags			cluster
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.ClusterRequest	true	"Club to query"
+//	@Success		200		{object}	server.Response			"Deployment data"
+//	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse	"Cluster provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/cluster [post]
 func clusterPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -368,6 +424,19 @@ func clusterPostRequest(g *gin.Context, services calidum.CalidumClient, tracer i
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
+// githubPostRequest triggers a deployment workflow.
+//
+//	@Summary		Trigger a deployment workflow
+//	@Description	Dispatches a deployment workflow in the k8s-shared repository.
+//	@Tags			github
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.GithubDeploymentRequest	true	"Deployment details"
+//	@Success		200		{object}	server.Response					"Workflow run URL"
+//	@Failure		401		{object}	server.ErrorResponse			"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse			"Github provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/github [post]
 func githubPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -388,6 +457,19 @@ func githubPostRequest(g *gin.Context, services calidum.CalidumClient, tracer in
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
+// githubUserPostRequest adds a user to Cedille.
+//
+//	@Summary		Add a Cedille user
+//	@Description	Dispatches the add-new-member workflow for a Cedille user.
+//	@Tags			github
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.CedilleUserRequest	true	"User details"
+//	@Success		200		{object}	server.Response				"Workflow run URL"
+//	@Failure		401		{object}	server.ErrorResponse		"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse		"Github provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/github/user [post]
 func githubUserPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -408,6 +490,19 @@ func githubUserPostRequest(g *gin.Context, services calidum.CalidumClient, trace
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
+// githubPRPostRequest returns the pull requests of a club.
+//
+//	@Summary		Get club pull requests
+//	@Description	Returns the k8s-shared pull requests labelled for a club as a JSON-encoded string.
+//	@Tags			github
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.FetchPRRequest	true	"Club to query"
+//	@Success		200		{object}	server.Response			"Pull request data"
+//	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse	"Github provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/github/prs [post]
 func githubPRPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 
@@ -428,7 +523,19 @@ func githubPRPostRequest(g *gin.Context, services calidum.CalidumClient, tracer 
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
-// Send an email and a discord message
+// defaultPostRequest sends an email and a Discord message.
+//
+//	@Summary		Send an email and a Discord notification
+//	@Description	Sends the same message through both the email and Discord providers.
+//	@Tags			notifications
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		server.MessageRequest	true	"Notification details"
+//	@Success		200		{string}	string					"OK"
+//	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
+//	@Failure		500		{object}	server.ErrorResponse	"Provider error"
+//	@Security		ApiKeyAuth
+//	@Router			/ [post]
 func defaultPostRequest(g *gin.Context, services calidum.CalidumClient, tracer instrumentation.Traces) {
 	ctx := g.Request.Context()
 

@@ -1,11 +1,14 @@
 default: setup
 
+.PHONY: docs
+
 help:  	## Show this help.
 	@fgrep -h "##" $(MAKEFILE_LIST) | fgrep -v fgrep | sed -e 's/\\$$//' | sed -e 's/##//'
 
 setup: 	## Setup command
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.3
+	go install github.com/swaggo/swag/cmd/swag@v1.16.6
 
 grpc: ## Generate gRPC files
 	for file in api/*.proto; do \
@@ -17,6 +20,11 @@ grpc: ## Generate gRPC files
 			--go-grpc_out=./pkg/proto-gen/$$name --go-grpc_opt=paths=source_relative \
 			"$$file"; \
 	done
+
+docs: ## Generate Swagger/OpenAPI docs for the calidum rotae service
+	cd cmd/calidum-rotae-service && \
+		go run github.com/swaggo/swag/cmd/swag@v1.16.6 init \
+			-g main.go -o docs --parseDependency --parseInternal
 
 ##########################################
 ####### Docker related commands ##########
