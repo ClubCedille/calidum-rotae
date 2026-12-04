@@ -6,16 +6,16 @@ package cluster_provider;
 //import "provider.proto";
 
 
-message UserResourceRequest {
-	string UserUID = 1;
+message DeploymentRequest {
+	string Club = 1;
 }
 
-message GetUserResourcesResponse {
-    string UserResourcesResponse = 1;
+message GetDeploymentsResponse {
+    string ResourcesResponse = 1;
 }
 
 
 service ClusterProvider {
-	// Gets K8s Cluster data for a specified user
-	rpc GetUserResources(UserResourceRequest) returns (GetUserResourcesResponse);
+	// Gets K8s Deployment data for a specified club
+	rpc GetDeployments(DeploymentRequest) returns (GetDeploymentsResponse);
 }

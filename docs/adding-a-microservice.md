@@ -79,6 +79,10 @@ Every provider follows the same skeleton:
      wrapper that owns the gRPC span and logs success/failure. See
      `githubPostRequest` / `sendGithubRpcRequestWithSpan` and the discord,
      email, shell and cluster equivalents.
+   - Annotate the handler with swag comments (`@Summary`, `@Param`, `@Success`,
+     `@Router`, ...) and add request/response types to
+     `cmd/calidum-rotae-service/server/docs_types.go`. Run `make docs` to
+     regenerate `cmd/calidum-rotae-service/docs`.
 
 5. **Docker + CI**:
    - Add a service block to `docker-compose.yml` and `docker-compose.dev.yml`

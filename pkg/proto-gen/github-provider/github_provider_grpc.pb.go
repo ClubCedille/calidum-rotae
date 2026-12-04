@@ -28,9 +28,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type GithubProviderClient interface {
-	// Get User pull requests
+	// Get club pull requests
 	FetchPR(ctx context.Context, in *FetchPRRequest, opts ...grpc.CallOption) (*FetchPRResponse, error)
-	// Add new outlines
+	// Add new deployments
 	RequestDeployment(ctx context.Context, in *DeploymentRequest, opts ...grpc.CallOption) (*WorkflowResponse, error)
 	// Add new user to CEDILLE
 	AddCedilleUser(ctx context.Context, in *CedilleUserRequest, opts ...grpc.CallOption) (*WorkflowResponse, error)
@@ -78,9 +78,9 @@ func (c *githubProviderClient) AddCedilleUser(ctx context.Context, in *CedilleUs
 // All implementations must embed UnimplementedGithubProviderServer
 // for forward compatibility.
 type GithubProviderServer interface {
-	// Get User pull requests
+	// Get club pull requests
 	FetchPR(context.Context, *FetchPRRequest) (*FetchPRResponse, error)
-	// Add new outlines
+	// Add new deployments
 	RequestDeployment(context.Context, *DeploymentRequest) (*WorkflowResponse, error)
 	// Add new user to CEDILLE
 	AddCedilleUser(context.Context, *CedilleUserRequest) (*WorkflowResponse, error)

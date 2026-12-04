@@ -1,0 +1,360 @@
+basePath: /
+definitions:
+  server.CedilleUserRequest:
+    properties:
+      clusterRole:
+        example: Reader
+        type: string
+      githubEmail:
+        example: alex@cedille.club
+        type: string
+      githubUsername:
+        example: alexvegas22
+        type: string
+      netdataRole:
+        example: observer
+        type: string
+      teamSre:
+        example: false
+        type: boolean
+      userUID:
+        example: "2"
+        type: string
+    type: object
+  server.ClusterRequest:
+    properties:
+      club:
+        example: integrale
+        type: string
+    type: object
+  server.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  server.FetchPRRequest:
+    properties:
+      club:
+        example: integrale
+        type: string
+    type: object
+  server.GithubDeploymentRequest:
+    properties:
+      clubName:
+        example: integrale
+        type: string
+      domain:
+        example: integrale.etsmtl.club
+        type: string
+      userUID:
+        example: "2"
+        type: string
+      workflow:
+        example: outline
+        type: string
+    type: object
+  server.MessageRequest:
+    properties:
+      requestDetails:
+        example: A new club requested a deployment.
+        type: string
+      requestService:
+        example: calidum-rotae
+        type: string
+      sender:
+        $ref: '#/definitions/server.Requester'
+    type: object
+  server.Requester:
+    properties:
+      email:
+        example: alex@cedille.club
+        type: string
+      firstName:
+        example: Alexandre
+        type: string
+      lastName:
+        example: Baudouin-Vegas
+        type: string
+    type: object
+  server.Response:
+    properties:
+      response:
+        type: string
+    type: object
+  server.ShellCommandRequest:
+    properties:
+      requestCommand:
+        example: echo hello
+        type: string
+    type: object
+info:
+  contact: {}
+  description: HTTP gateway for the Calidum Rotae microservices.
+  title: Calidum Rotae API
+  version: "1.0"
+paths:
+  /:
+    post:
+      consumes:
+      - application/json
+      description: Sends the same message through both the email and Discord providers.
+      parameters:
+      - description: Notification details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.MessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Send an email and a Discord notification
+      tags:
+      - notifications
+  /cluster:
+    post:
+      consumes:
+      - application/json
+      description: Returns the Kubernetes deployment status for a club as a JSON-encoded
+        string.
+      parameters:
+      - description: Club to query
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.ClusterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Deployment data
+          schema:
+            $ref: '#/definitions/server.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Cluster provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get club deployments
+      tags:
+      - cluster
+  /command:
+    post:
+      consumes:
+      - application/json
+      description: Sends a command to the shell provider and returns its output.
+      parameters:
+      - description: Command to run
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.ShellCommandRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Command output
+          schema:
+            $ref: '#/definitions/server.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Run a shell command
+      tags:
+      - shell
+  /discord:
+    post:
+      consumes:
+      - application/json
+      description: Sends a message to the configured Discord webhook.
+      parameters:
+      - description: Discord message details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.MessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Send a Discord notification
+      tags:
+      - discord
+  /email:
+    post:
+      consumes:
+      - application/json
+      description: Sends an email through the email provider.
+      parameters:
+      - description: Email details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.MessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Send an email
+      tags:
+      - email
+  /github:
+    post:
+      consumes:
+      - application/json
+      description: Dispatches a deployment workflow in the k8s-shared repository.
+      parameters:
+      - description: Deployment details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.GithubDeploymentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Workflow run URL
+          schema:
+            $ref: '#/definitions/server.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Github provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Trigger a deployment workflow
+      tags:
+      - github
+  /github/prs:
+    post:
+      consumes:
+      - application/json
+      description: Returns the k8s-shared pull requests labelled for a club as a JSON-encoded
+        string.
+      parameters:
+      - description: Club to query
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.FetchPRRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pull request data
+          schema:
+            $ref: '#/definitions/server.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Github provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get club pull requests
+      tags:
+      - github
+  /github/user:
+    post:
+      consumes:
+      - application/json
+      description: Dispatches the add-new-member workflow for a Cedille user.
+      parameters:
+      - description: User details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/server.CedilleUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Workflow run URL
+          schema:
+            $ref: '#/definitions/server.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+        "500":
+          description: Github provider error
+          schema:
+            $ref: '#/definitions/server.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add a Cedille user
+      tags:
+      - github
+securityDefinitions:
+  ApiKeyAuth:
+    description: API key required by every endpoint.
+    in: header
+    name: X-API-KEY
+    type: apiKey
+swagger: "2.0"

@@ -50,7 +50,7 @@ func NewServer() *Server {
 }
 
 func (server *Server) FetchPR(ctx context.Context, message *github_provider.FetchPRRequest) (*github_provider.FetchPRResponse, error) {
-	pullRequests, err := fetchPullRequestsByUser(ctx, message.GetUserUID())
+	pullRequests, err := fetchPullRequestsByUser(ctx, message.GetClub())
 	if err != nil {
 		return &github_provider.FetchPRResponse{}, err
 	}
@@ -113,8 +113,8 @@ func (server *Server) AddCedilleUser(ctx context.Context, message *github_provid
 	return &github_provider.WorkflowResponse{WorkflowRunUrl: workflowResp.RunUrl, WorkflowRunID: workflowResp.WorkflowRunId}, nil
 }
 
-func fetchPullRequestsByUser(ctx context.Context, userUID string) ([]json.RawMessage, error) {
-	if userUID == "" {
+func fetchPullRequestsByUser(ctx context.Context, club string) ([]json.RawMessage, error) {
+	if club == "" {
 		return nil, fmt.Errorf("user UID is required")
 	}
 
@@ -124,7 +124,7 @@ func fetchPullRequestsByUser(ctx context.Context, userUID string) ([]json.RawMes
 		query.Set("state", "all")
 		query.Set("per_page", strconv.Itoa(pullRequestsPerPage))
 		query.Set("page", strconv.Itoa(page))
-		query.Set("labels", "userid:"+userUID)
+		query.Set("labels", "club:"+club)
 
 		requestURL := fmt.Sprintf("%s/repos/%s/issues?%s", GITHUB_API_URL, K8S_SHARED_REPOSITORY, query.Encode())
 		req, err := newGithubRequest(ctx, http.MethodGet, requestURL, nil)

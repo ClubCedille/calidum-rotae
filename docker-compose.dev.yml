@@ -116,9 +116,12 @@ services:
     networks:
       - microservices
     # environment:
+    volumes:
+      - ${HOME}/.kube:/root/.kube:ro
     entrypoint: [
       "/cluster_provider",
       "--port", "7000",
+      "--dev",
     ]
 
   github_provider:
