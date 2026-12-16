@@ -19,15 +19,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ClusterProvider_GetUserResources_FullMethodName = "/cluster_provider.ClusterProvider/GetUserResources"
+	ClusterProvider_GetDeployments_FullMethodName = "/cluster_provider.ClusterProvider/GetDeployments"
 )
 
 // ClusterProviderClient is the client API for ClusterProvider service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ClusterProviderClient interface {
-	// Gets K8s Cluster data for a specified user
-	GetUserResources(ctx context.Context, in *UserResourceRequest, opts ...grpc.CallOption) (*GetUserResourcesResponse, error)
+	// Gets K8s Deployment data for a specified club
+	GetDeployments(ctx context.Context, in *DeploymentRequest, opts ...grpc.CallOption) (*GetDeploymentsResponse, error)
 }
 
 type clusterProviderClient struct {
@@ -38,10 +38,10 @@ func NewClusterProviderClient(cc grpc.ClientConnInterface) ClusterProviderClient
 	return &clusterProviderClient{cc}
 }
 
-func (c *clusterProviderClient) GetUserResources(ctx context.Context, in *UserResourceRequest, opts ...grpc.CallOption) (*GetUserResourcesResponse, error) {
+func (c *clusterProviderClient) GetDeployments(ctx context.Context, in *DeploymentRequest, opts ...grpc.CallOption) (*GetDeploymentsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetUserResourcesResponse)
-	err := c.cc.Invoke(ctx, ClusterProvider_GetUserResources_FullMethodName, in, out, cOpts...)
+	out := new(GetDeploymentsResponse)
+	err := c.cc.Invoke(ctx, ClusterProvider_GetDeployments_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -52,8 +52,8 @@ func (c *clusterProviderClient) GetUserResources(ctx context.Context, in *UserRe
 // All implementations must embed UnimplementedClusterProviderServer
 // for forward compatibility.
 type ClusterProviderServer interface {
-	// Gets K8s Cluster data for a specified user
-	GetUserResources(context.Context, *UserResourceRequest) (*GetUserResourcesResponse, error)
+	// Gets K8s Deployment data for a specified club
+	GetDeployments(context.Context, *DeploymentRequest) (*GetDeploymentsResponse, error)
 	mustEmbedUnimplementedClusterProviderServer()
 }
 
@@ -64,8 +64,8 @@ type ClusterProviderServer interface {
 // pointer dereference when methods are called.
 type UnimplementedClusterProviderServer struct{}
 
-func (UnimplementedClusterProviderServer) GetUserResources(context.Context, *UserResourceRequest) (*GetUserResourcesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetUserResources not implemented")
+func (UnimplementedClusterProviderServer) GetDeployments(context.Context, *DeploymentRequest) (*GetDeploymentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDeployments not implemented")
 }
 func (UnimplementedClusterProviderServer) mustEmbedUnimplementedClusterProviderServer() {}
 func (UnimplementedClusterProviderServer) testEmbeddedByValue()                         {}
@@ -88,20 +88,20 @@ func RegisterClusterProviderServer(s grpc.ServiceRegistrar, srv ClusterProviderS
 	s.RegisterService(&ClusterProvider_ServiceDesc, srv)
 }
 
-func _ClusterProvider_GetUserResources_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UserResourceRequest)
+func _ClusterProvider_GetDeployments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeploymentRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ClusterProviderServer).GetUserResources(ctx, in)
+		return srv.(ClusterProviderServer).GetDeployments(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ClusterProvider_GetUserResources_FullMethodName,
+		FullMethod: ClusterProvider_GetDeployments_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ClusterProviderServer).GetUserResources(ctx, req.(*UserResourceRequest))
+		return srv.(ClusterProviderServer).GetDeployments(ctx, req.(*DeploymentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -114,8 +114,8 @@ var ClusterProvider_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*ClusterProviderServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetUserResources",
-			Handler:    _ClusterProvider_GetUserResources_Handler,
+			MethodName: "GetDeployments",
+			Handler:    _ClusterProvider_GetDeployments_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

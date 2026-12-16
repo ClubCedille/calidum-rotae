@@ -21,27 +21,27 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type UserResourceRequest struct {
+type DeploymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserUID       string                 `protobuf:"bytes,1,opt,name=UserUID,proto3" json:"UserUID,omitempty"`
+	Club          string                 `protobuf:"bytes,1,opt,name=Club,proto3" json:"Club,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UserResourceRequest) Reset() {
-	*x = UserResourceRequest{}
+func (x *DeploymentRequest) Reset() {
+	*x = DeploymentRequest{}
 	mi := &file_cluster_provider_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UserResourceRequest) String() string {
+func (x *DeploymentRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UserResourceRequest) ProtoMessage() {}
+func (*DeploymentRequest) ProtoMessage() {}
 
-func (x *UserResourceRequest) ProtoReflect() protoreflect.Message {
+func (x *DeploymentRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_cluster_provider_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -53,39 +53,39 @@ func (x *UserResourceRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UserResourceRequest.ProtoReflect.Descriptor instead.
-func (*UserResourceRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeploymentRequest.ProtoReflect.Descriptor instead.
+func (*DeploymentRequest) Descriptor() ([]byte, []int) {
 	return file_cluster_provider_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *UserResourceRequest) GetUserUID() string {
+func (x *DeploymentRequest) GetClub() string {
 	if x != nil {
-		return x.UserUID
+		return x.Club
 	}
 	return ""
 }
 
-type GetUserResourcesResponse struct {
-	state                 protoimpl.MessageState `protogen:"open.v1"`
-	UserResourcesResponse string                 `protobuf:"bytes,1,opt,name=UserResourcesResponse,proto3" json:"UserResourcesResponse,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+type GetDeploymentsResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ResourcesResponse string                 `protobuf:"bytes,1,opt,name=ResourcesResponse,proto3" json:"ResourcesResponse,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
-func (x *GetUserResourcesResponse) Reset() {
-	*x = GetUserResourcesResponse{}
+func (x *GetDeploymentsResponse) Reset() {
+	*x = GetDeploymentsResponse{}
 	mi := &file_cluster_provider_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetUserResourcesResponse) String() string {
+func (x *GetDeploymentsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetUserResourcesResponse) ProtoMessage() {}
+func (*GetDeploymentsResponse) ProtoMessage() {}
 
-func (x *GetUserResourcesResponse) ProtoReflect() protoreflect.Message {
+func (x *GetDeploymentsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_cluster_provider_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -97,14 +97,14 @@ func (x *GetUserResourcesResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetUserResourcesResponse.ProtoReflect.Descriptor instead.
-func (*GetUserResourcesResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetDeploymentsResponse.ProtoReflect.Descriptor instead.
+func (*GetDeploymentsResponse) Descriptor() ([]byte, []int) {
 	return file_cluster_provider_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetUserResourcesResponse) GetUserResourcesResponse() string {
+func (x *GetDeploymentsResponse) GetResourcesResponse() string {
 	if x != nil {
-		return x.UserResourcesResponse
+		return x.ResourcesResponse
 	}
 	return ""
 }
@@ -113,13 +113,13 @@ var File_cluster_provider_proto protoreflect.FileDescriptor
 
 const file_cluster_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x16cluster_provider.proto\x12\x10cluster_provider\"/\n" +
-	"\x13UserResourceRequest\x12\x18\n" +
-	"\aUserUID\x18\x01 \x01(\tR\aUserUID\"P\n" +
-	"\x18GetUserResourcesResponse\x124\n" +
-	"\x15UserResourcesResponse\x18\x01 \x01(\tR\x15UserResourcesResponse2x\n" +
-	"\x0fClusterProvider\x12e\n" +
-	"\x10GetUserResources\x12%.cluster_provider.UserResourceRequest\x1a*.cluster_provider.GetUserResourcesResponseB^Z\\github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider;cluster_providerb\x06proto3"
+	"\x16cluster_provider.proto\x12\x10cluster_provider\"'\n" +
+	"\x11DeploymentRequest\x12\x12\n" +
+	"\x04Club\x18\x01 \x01(\tR\x04Club\"F\n" +
+	"\x16GetDeploymentsResponse\x12,\n" +
+	"\x11ResourcesResponse\x18\x01 \x01(\tR\x11ResourcesResponse2r\n" +
+	"\x0fClusterProvider\x12_\n" +
+	"\x0eGetDeployments\x12#.cluster_provider.DeploymentRequest\x1a(.cluster_provider.GetDeploymentsResponseB^Z\\github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider;cluster_providerb\x06proto3"
 
 var (
 	file_cluster_provider_proto_rawDescOnce sync.Once
@@ -135,12 +135,12 @@ func file_cluster_provider_proto_rawDescGZIP() []byte {
 
 var file_cluster_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_cluster_provider_proto_goTypes = []any{
-	(*UserResourceRequest)(nil),      // 0: cluster_provider.UserResourceRequest
-	(*GetUserResourcesResponse)(nil), // 1: cluster_provider.GetUserResourcesResponse
+	(*DeploymentRequest)(nil),      // 0: cluster_provider.DeploymentRequest
+	(*GetDeploymentsResponse)(nil), // 1: cluster_provider.GetDeploymentsResponse
 }
 var file_cluster_provider_proto_depIdxs = []int32{
-	0, // 0: cluster_provider.ClusterProvider.GetUserResources:input_type -> cluster_provider.UserResourceRequest
-	1, // 1: cluster_provider.ClusterProvider.GetUserResources:output_type -> cluster_provider.GetUserResourcesResponse
+	0, // 0: cluster_provider.ClusterProvider.GetDeployments:input_type -> cluster_provider.DeploymentRequest
+	1, // 1: cluster_provider.ClusterProvider.GetDeployments:output_type -> cluster_provider.GetDeploymentsResponse
 	1, // [1:2] is the sub-list for method output_type
 	0, // [0:1] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name

@@ -2,9 +2,9 @@ package main
 
 import (
 	"context"
-    "fmt"
-    "log"
-    "os"
+	"fmt"
+	"log"
+	"os"
 
 	"github.com/clubcedille/calidum-rotae-backend/cmd/cluster-provider/config"
 	"github.com/clubcedille/calidum-rotae-backend/cmd/cluster-provider/server"
@@ -26,6 +26,8 @@ var (
 func init() {
 	clusterCmd.Flags().Uint32(config.FlagPort, 0, "The gRPC port on which to listen to")
 	clusterCmd.Flags().String(config.FlagLogLevel, "info", "The level of logs to print to stdout")
+	clusterCmd.Flags().Bool(config.FlagDev, false, "Run in dev mode and read a local kubeconfig instead of the in-cluster config")
+	clusterCmd.Flags().String(config.FlagKubeconfig, "", "Path to a local kubeconfig file (defaults to $KUBECONFIG or ~/.kube/config); implies --dev")
 
 	clusterCmd.MarkFlagRequired(config.FlagPort)
 }
@@ -45,7 +47,7 @@ func runClusterProvider(cmd *cobra.Command, args []string) (err error) {
 	// Initialize server
 	v.AutomaticEnv()
 	port := v.GetUint32(config.FlagPort)
-	server := server.NewServer()
+	server := server.NewServer(v.GetBool(config.FlagDev), v.GetString(config.FlagKubeconfig))
 	grpcServer := server.ConfigureGrpc()
 	grpcServerInstance := serverutils.NewGrpcServer(grpcServer)
 
