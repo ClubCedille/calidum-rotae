@@ -55,6 +55,9 @@ func TestRequestDeployment(t *testing.T) {
 			if payload.Inputs["club"] != "test-club" {
 				t.Fatalf("unexpected club input: %q", payload.Inputs["club"])
 			}
+			if payload.Inputs["request_id"] != "req-123" {
+				t.Fatalf("unexpected request_id input: %q", payload.Inputs["request_id"])
+			}
 
 			return &http.Response{
 				StatusCode: http.StatusOK,
@@ -71,10 +74,11 @@ func TestRequestDeployment(t *testing.T) {
 	})
 
 	response, err := NewServer().RequestDeployment(context.Background(), &github_provider.DeploymentRequest{
-		ClubName: "test-club",
-		Domain:   "wiki.test-club.etsmtl.club",
-		Workflow: "outline",
-		UserUID:  "local-test",
+		ClubName:  "test-club",
+		Domain:    "wiki.test-club.etsmtl.club",
+		Workflow:  "outline",
+		UserUID:   "local-test",
+		RequestID: "req-123",
 	})
 	if err != nil {
 		t.Fatalf("RequestDeployment returned an error: %v", err)
@@ -104,7 +108,7 @@ func TestFetchPR(t *testing.T) {
 			}
 
 			query := req.URL.Query()
-			if query.Get("labels") != "userid:42" {
+			if query.Get("labels") != "club:test-club" {
 				t.Fatalf("unexpected labels query: %q", query.Get("labels"))
 			}
 			if query.Get("state") != "all" {
@@ -118,7 +122,7 @@ func TestFetchPR(t *testing.T) {
 				StatusCode: http.StatusOK,
 				Header:     make(http.Header),
 				Body: io.NopCloser(bytes.NewBufferString(`[
-					{"number":12,"title":"PR for user 42","pull_request":{"url":"https://api.github.com/repos/ClubCedille/k8s-shared/pulls/12"}},
+					{"number":12,"title":"PR for test-club","pull_request":{"url":"https://api.github.com/repos/ClubCedille/k8s-shared/pulls/12"}},
 					{"number":13,"title":"Issue without a pull request"}
 				]`)),
 				Request: req,
@@ -129,7 +133,7 @@ func TestFetchPR(t *testing.T) {
 		http.DefaultClient = originalClient
 	})
 
-	response, err := NewServer().FetchPR(context.Background(), &github_provider.FetchPRRequest{UserUID: "42"})
+	response, err := NewServer().FetchPR(context.Background(), &github_provider.FetchPRRequest{Club: "test-club"})
 	if err != nil {
 		t.Fatalf("FetchPR returned an error: %v", err)
 	}
@@ -144,13 +148,13 @@ func TestFetchPR(t *testing.T) {
 	if len(pullRequests) != 1 {
 		t.Fatalf("expected 1 pull request, got %d", len(pullRequests))
 	}
-	if pullRequests[0].Number != 12 || pullRequests[0].Title != "PR for user 42" {
+	if pullRequests[0].Number != 12 || pullRequests[0].Title != "PR for test-club" {
 		t.Fatalf("unexpected pull request: %+v", pullRequests[0])
 	}
 }
 
-func TestFetchPRRequiresUserUID(t *testing.T) {
+func TestFetchPRRequiresClub(t *testing.T) {
 	if _, err := NewServer().FetchPR(context.Background(), &github_provider.FetchPRRequest{}); err == nil {
-		t.Fatal("FetchPR() error = nil, want missing user UID error")
+		t.Fatal("FetchPR() error = nil, want missing club error")
 	}
 }

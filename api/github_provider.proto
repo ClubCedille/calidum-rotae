@@ -23,6 +23,8 @@ message DeploymentRequest {
     string Domain = 2;
     string Workflow = 3;
     string UserUID = 4;
+    // Correlation ID used to match this request to the PR created by the workflow.
+    string RequestID = 5;
 }
 
 message CedilleUserRequest {

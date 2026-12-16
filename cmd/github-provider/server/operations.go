@@ -21,7 +21,7 @@ const (
 	K8S_SHARED_REPOSITORY     = "ClubCedille/k8s-shared"
 	OUTLINE_WORKFLOW_URL      = "https://api.github.com/repos/clubCedille/k8s-shared/actions/workflows/request-outline.yml/dispatches"
 	GRAV_WORKFLOW_URL         = "https://api.github.com/repos/clubCedille/k8s-shared/actions/workflows/request-grav.yml/dispatches"
-	S3_WORKFLOW_URL           = "https://api.github.com/repos/clubCedille/k8s-shared/actions/workflows/request-s3.yml/dispatches"
+	S3_WORKFLOW_URL           = "https://api.github.com/repos/clubCedille/k8s-shared/actions/workflows/request-s3-bucket.yml/dispatches"
 	CEDILLE_USER_WORKFLOW_URL = "https://api.github.com/repos/clubCedille/Plateforme-Cedille/actions/workflows/add-new-member.yml/dispatches"
 
 	pullRequestsPerPage = 100
@@ -50,7 +50,7 @@ func NewServer() *Server {
 }
 
 func (server *Server) FetchPR(ctx context.Context, message *github_provider.FetchPRRequest) (*github_provider.FetchPRResponse, error) {
-	pullRequests, err := fetchPullRequestsByUser(ctx, message.GetClub())
+	pullRequests, err := fetchPullRequestsByClub(ctx, message.GetClub())
 	if err != nil {
 		return &github_provider.FetchPRResponse{}, err
 	}
@@ -113,9 +113,9 @@ func (server *Server) AddCedilleUser(ctx context.Context, message *github_provid
 	return &github_provider.WorkflowResponse{WorkflowRunUrl: workflowResp.RunUrl, WorkflowRunID: workflowResp.WorkflowRunId}, nil
 }
 
-func fetchPullRequestsByUser(ctx context.Context, club string) ([]json.RawMessage, error) {
+func fetchPullRequestsByClub(ctx context.Context, club string) ([]json.RawMessage, error) {
 	if club == "" {
-		return nil, fmt.Errorf("user UID is required")
+		return nil, fmt.Errorf("club is required")
 	}
 
 	pullRequests := make([]json.RawMessage, 0)
@@ -172,12 +172,18 @@ func fetchPullRequestsByUser(ctx context.Context, club string) ([]json.RawMessag
 }
 
 func deploymentWorkflowInputs(message *github_provider.DeploymentRequest) map[string]string {
-	return map[string]string{
+	inputs := map[string]string{
 		"nom_club": message.GetClubName(),
 		"domaine":  message.GetDomain(),
 		"id":       message.GetUserUID(),
 		"club":     message.GetClubName(),
 	}
+	if requestID := message.GetRequestID(); requestID != "" {
+		// Passed through to the workflow so the created PR can reference it in its body.
+		inputs["request_id"] = requestID
+	}
+
+	return inputs
 }
 
 func newGithubRequest(ctx context.Context, method, requestURL string, body io.Reader) (*http.Request, error) {

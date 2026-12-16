@@ -125,12 +125,12 @@ func TestGithubPRPostRequestRoutesToFetchPRRPC(t *testing.T) {
 	const apiKey = "test-api-key"
 	t.Setenv(ENV_CALIDUM_ROTAE_SERVICE_API_KEY, apiKey)
 
-	client := &fakeCalidumClient{prResponse: `[{"number":12,"title":"PR for user 42"}]`}
+	client := &fakeCalidumClient{prResponse: `[{"number":12,"title":"PR for test-club"}]`}
 	v := viper.New()
 	v.Set(config.FlagAllowedDomains, []string{"https://cedille.etsmtl.ca"})
 	router := initHTTPServerHandler(context.Background(), v, client)
 
-	requestBody := `{"userUID":"42"}`
+	requestBody := `{"club":"test-club"}`
 	request := httptest.NewRequest(http.MethodPost, GITHUB_PR_POST_REQUEST, strings.NewReader(requestBody))
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("X-API-KEY", apiKey)

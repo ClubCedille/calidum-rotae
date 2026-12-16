@@ -110,10 +110,11 @@ func (c *CalidumService) SendGithubRpcRequest(ctx context.Context, body []byte) 
 	}
 
 	resp, err := c.githubProviderService.RequestDeployment(ctx, &github_provider.DeploymentRequest{
-		ClubName: data.ClubName,
-		Domain:   data.Domain,
-		Workflow: data.Workflow,
-		UserUID:  data.UserUID,
+		ClubName:  data.ClubName,
+		Domain:    data.Domain,
+		Workflow:  data.Workflow,
+		UserUID:   data.UserUID,
+		RequestID: data.RequestID,
 	})
 	if err != nil {
 		return jsonResponse, fmt.Errorf("error sending rpc request to Github provider: %s Response: %s", err.Error(), resp)
