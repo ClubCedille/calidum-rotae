@@ -83,12 +83,12 @@ func (server *Server) restConfig() (*rest.Config, error) {
 	).ClientConfig()
 }
 
-func (server *Server) GetApplications(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetApplicationsResponse, error) {
+func (server *Server) GetApplications(ctx context.Context, message *cluster_provider.ClubRessourcesRequest) (*cluster_provider.GetClubRessourcesResponse, error) {
 	club := message.GetClub()
 	resp := ""
 	config, err := server.restConfig()
 	if err != nil {
-		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("Error encountered while fetching rest config: %s", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("Error encountered while fetching rest config: %s", err)
 	}
 	clientset, err := appclientset.NewForConfig(config)
 
@@ -101,7 +101,7 @@ func (server *Server) GetApplications(ctx context.Context, message *cluster_prov
 	applications, err := clientset.ArgoprojV1alpha1().Applications(metav1.NamespaceAll).List(ctx, opts)
 
 	if err != nil {
-		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("Error encountered: %s", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("Error encountered: %s", err)
 	}
 
 	items := make([]Application, 0, len(applications.Items))
@@ -116,20 +116,20 @@ func (server *Server) GetApplications(ctx context.Context, message *cluster_prov
 
 	respBytes, err := json.Marshal(items)
 	if err != nil {
-		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("error encoding applications: %w", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("error encoding applications: %w", err)
 	}
 
 	resp = string(respBytes)
-	return &cluster_provider.GetApplicationsResponse{ResourcesResponse: resp}, nil
+	return &cluster_provider.GetClubRessourcesResponse{ResourcesResponse: resp}, nil
 }
 
-func (server *Server) GetDeployments(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetDeploymentsResponse, error) {
+func (server *Server) GetDeployments(ctx context.Context, message *cluster_provider.ClubRessourcesRequest) (*cluster_provider.GetClubRessourcesResponse, error) {
 	club := message.GetClub()
 	resp := ""
 
 	clientset, err := server.ConnectCluster()
 	if err != nil {
-		return &cluster_provider.GetDeploymentsResponse{}, fmt.Errorf("Error encountered: %s", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("Error encountered: %s", err)
 	}
 
 	// Use the clientset to interact with the API.
@@ -140,7 +140,7 @@ func (server *Server) GetDeployments(ctx context.Context, message *cluster_provi
 	// pods, err := clientset.CoreV1().Pods(metav1.NamespaceAll).List(ctx, opts)
 	deployments, err := clientset.AppsV1().Deployments(metav1.NamespaceAll).List(ctx, opts)
 	if err != nil {
-		return &cluster_provider.GetDeploymentsResponse{}, fmt.Errorf("Error encountered: %s", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("Error encountered: %s", err)
 	}
 
 	items := make([]Deployment, 0, len(deployments.Items))
@@ -155,9 +155,9 @@ func (server *Server) GetDeployments(ctx context.Context, message *cluster_provi
 
 	respBytes, err := json.Marshal(items)
 	if err != nil {
-		return &cluster_provider.GetDeploymentsResponse{}, fmt.Errorf("error encoding deployments: %w", err)
+		return &cluster_provider.GetClubRessourcesResponse{}, fmt.Errorf("error encoding deployments: %w", err)
 	}
 
 	resp = string(respBytes)
-	return &cluster_provider.GetDeploymentsResponse{ResourcesResponse: resp}, nil
+	return &cluster_provider.GetClubRessourcesResponse{ResourcesResponse: resp}, nil
 }

@@ -6,14 +6,15 @@ import (
 	"os"
 
 	"github.com/clubcedille/calidum-rotae-backend/cmd/calidum-rotae-service/config"
+	cluster_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider"
 	discord_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/discord-provider"
 	email_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/email-provider"
-	shell_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/shell-provider"
-	cluster_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider"
 	github_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/github-provider"
+	shell_provider "github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/shell-provider"
 	"github.com/spf13/viper"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const (
@@ -70,20 +71,17 @@ func initDiscordProviderClient(ctx context.Context, v *viper.Viper, certFilePath
 	target := fmt.Sprintf("%s:%d", hostname, port)
 
 	conn := &grpc.ClientConn{}
+	var creds credentials.TransportCredentials
 	if certFilePath != "" {
-		creds, err := credentials.NewClientTLSFromFile(certFilePath, "")
-		if err != nil {
-			return nil, fmt.Errorf("error creating TLS credentials for the discord microservice %v", err)
-		}
-		conn, err = grpc.Dial(target, grpc.WithTransportCredentials(creds))
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing discord microservice using TLS: %s", err)
-		}
+		creds, err = credentials.NewClientTLSFromFile(certFilePath, "")
+
 	} else {
-		conn, err = grpc.Dial(target, grpc.WithInsecure())
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing discord microservice: %s", err)
-		}
+		creds = insecure.NewCredentials()
+	}
+
+	conn, err = grpc.NewClient(target, grpc.WithTransportCredentials(creds))
+	if err != nil {
+		return nil, fmt.Errorf("error when dialing github microservice: %s", err)
 	}
 
 	return discord_provider.NewDiscordProviderClient(conn), nil
@@ -95,20 +93,17 @@ func initEmailProviderClient(ctx context.Context, v *viper.Viper, certFilePath s
 	target := fmt.Sprintf("%s:%d", hostname, port)
 
 	conn := &grpc.ClientConn{}
+	var creds credentials.TransportCredentials
 	if certFilePath != "" {
-		creds, err := credentials.NewClientTLSFromFile(certFilePath, "")
-		if err != nil {
-			return nil, fmt.Errorf("error creating TLS credentials for the email microservice %v", err)
-		}
-		conn, err = grpc.Dial(target, grpc.WithTransportCredentials(creds))
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing email microservice using TLS: %s", err)
-		}
+		creds, err = credentials.NewClientTLSFromFile(certFilePath, "")
+
 	} else {
-		conn, err = grpc.Dial(target, grpc.WithInsecure())
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing email microservice: %s", err)
-		}
+		creds = insecure.NewCredentials()
+	}
+
+	conn, err = grpc.NewClient(target, grpc.WithTransportCredentials(creds))
+	if err != nil {
+		return nil, fmt.Errorf("error when dialing github microservice: %s", err)
 	}
 
 	return email_provider.NewEmailProviderClient(conn), nil
@@ -120,20 +115,17 @@ func initShellProviderClient(ctx context.Context, v *viper.Viper, certFilePath s
 	target := fmt.Sprintf("%s:%d", hostname, port)
 
 	conn := &grpc.ClientConn{}
+	var creds credentials.TransportCredentials
 	if certFilePath != "" {
-		creds, err := credentials.NewClientTLSFromFile(certFilePath, "")
-		if err != nil {
-			return nil, fmt.Errorf("error creating TLS credentials for the shell microservice %v", err)
-		}
-		conn, err = grpc.Dial(target, grpc.WithTransportCredentials(creds))
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing shell microservice using TLS: %s", err)
-		}
+		creds, err = credentials.NewClientTLSFromFile(certFilePath, "")
+
 	} else {
-		conn, err = grpc.Dial(target, grpc.WithInsecure())
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing shell microservice: %s", err)
-		}
+		creds = insecure.NewCredentials()
+	}
+
+	conn, err = grpc.NewClient(target, grpc.WithTransportCredentials(creds))
+	if err != nil {
+		return nil, fmt.Errorf("error when dialing github microservice: %s", err)
 	}
 
 	return shell_provider.NewShellProviderClient(conn), nil
@@ -145,20 +137,17 @@ func initClusterProviderClient(ctx context.Context, v *viper.Viper, certFilePath
 	target := fmt.Sprintf("%s:%d", hostname, port)
 
 	conn := &grpc.ClientConn{}
+	var creds credentials.TransportCredentials
 	if certFilePath != "" {
-		creds, err := credentials.NewClientTLSFromFile(certFilePath, "")
-		if err != nil {
-			return nil, fmt.Errorf("error creating TLS credentials for the cluster microservice %v", err)
-		}
-		conn, err = grpc.Dial(target, grpc.WithTransportCredentials(creds))
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing cluster microservice using TLS: %s", err)
-		}
+		creds, err = credentials.NewClientTLSFromFile(certFilePath, "")
+
 	} else {
-		conn, err = grpc.Dial(target, grpc.WithInsecure())
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing cluster microservice: %s", err)
-		}
+		creds = insecure.NewCredentials()
+	}
+
+	conn, err = grpc.NewClient(target, grpc.WithTransportCredentials(creds))
+	if err != nil {
+		return nil, fmt.Errorf("error when dialing github microservice: %s", err)
 	}
 
 	return cluster_provider.NewClusterProviderClient(conn), nil
@@ -170,21 +159,19 @@ func initGithubProviderClient(ctx context.Context, v *viper.Viper, certFilePath 
 	target := fmt.Sprintf("%s:%d", hostname, port)
 
 	conn := &grpc.ClientConn{}
+	var creds credentials.TransportCredentials
 	if certFilePath != "" {
-		creds, err := credentials.NewClientTLSFromFile(certFilePath, "")
-		if err != nil {
-			return nil, fmt.Errorf("error creating TLS credentials for the github microservice %v", err)
-		}
-		conn, err = grpc.Dial(target, grpc.WithTransportCredentials(creds))
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing github microservice using TLS: %s", err)
-		}
+		creds, err = credentials.NewClientTLSFromFile(certFilePath, "")
+
 	} else {
-		conn, err = grpc.Dial(target, grpc.WithInsecure())
-		if err != nil {
-			return nil, fmt.Errorf("error when dialing github microservice: %s", err)
-		}
+		creds = insecure.NewCredentials()
 	}
+
+	conn, err = grpc.NewClient(target, grpc.WithTransportCredentials(creds))
+	if err != nil {
+		return nil, fmt.Errorf("error when dialing github microservice: %s", err)
+	}
+
 
 	return github_provider.NewGithubProviderClient(conn), nil
 }

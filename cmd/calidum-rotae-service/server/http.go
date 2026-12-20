@@ -391,15 +391,15 @@ func shellPostRequest(g *gin.Context, services calidum.CalidumClient, tracer ins
 	httpSpan.SetStatus(codes.Ok, OK_SPAN)
 }
 
-// clusterPostRequest returns the Kubernetes deployments of a club.
+// clusterPostRequest returns the ArgoCD Applications of a club.
 //
-//	@Summary		Get club deployments
-//	@Description	Returns the Kubernetes deployment status for a club as a JSON-encoded string.
+//	@Summary		Get club Applications
+//	@Description	Returns the ArgoCD Application status for a club as a JSON-encoded string.
 //	@Tags			cluster
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		server.ClusterRequest	true	"Club to query"
-//	@Success		200		{object}	server.Response			"Deployment data"
+//	@Success		200		{object}	server.Response			"Application data"
 //	@Failure		401		{object}	server.ErrorResponse	"Unauthorized"
 //	@Failure		500		{object}	server.ErrorResponse	"Cluster provider error"
 //	@Security		ApiKeyAuth

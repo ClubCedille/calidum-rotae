@@ -167,12 +167,12 @@ func (c *CalidumService) SendCedilleUserRpcRequest(ctx context.Context, body []b
 
 func (c *CalidumService) SendClusterRpcRequest(ctx context.Context, body []byte) (resp []byte, err error) {
 
-	var data *cluster_provider.DeploymentRequest
+	var data *cluster_provider.ClubRessourcesRequest
 	if err = json.Unmarshal(body, &data); err != nil {
 		return resp, fmt.Errorf("error binding JSON data to gRPC cluster object: %s", err.Error())
 	}
 
-	response, err := c.clusterProviderService.GetDeployments(ctx, &cluster_provider.DeploymentRequest{
+	response, err := c.clusterProviderService.GetApplications(ctx, &cluster_provider.ClubRessourcesRequest{
 		Club: data.Club,
 	})
 	if err != nil {
