@@ -65,6 +65,14 @@ func runService(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// @title						Calidum Rotae API
+// @version						1.0
+// @description					HTTP gateway for the Calidum Rotae microservices.
+// @BasePath						/
+// @securityDefinitions.apikey	ApiKeyAuth
+// @in							header
+// @name						X-API-KEY
+// @description					API key required by every endpoint.
 func main() {
 	if err := serviceCmd.Execute(); err != nil {
 		log.Fatalf("error when running the calidum rotae service: %s\n", err)

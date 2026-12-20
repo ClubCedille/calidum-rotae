@@ -1,6 +1,10 @@
 name: Build and Push Docker Images
 
 on:
+  push:
+    branches:
+      - main
+      - master
   workflow_dispatch:
     inputs:
       image:
@@ -18,12 +22,20 @@ on:
         required: true
         description: Version pour tagger l'image
 
+permissions:
+  contents: read
+  packages: write
+
 env:
   REGISTRY: ghcr.io/clubcedille
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', github.event.inputs.image)) || fromJSON('["calidum-rotae-service", "discord-provider", "email-provider", "shell-provider", "cluster-provider", "github-provider"]') }}
     steps:
       - name: Check Out Repo
         uses: actions/checkout@v7
@@ -38,28 +50,39 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ matrix.image }}
+          tags: |
+            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=sha,format=short,enable=${{ github.event_name == 'push' }}
+            type=ref,event=branch
+            type=raw,value=latest
+
       - name: Cache Docker layers
         uses: actions/cache@v6
         with:
-          path: /tmp/.buildx-cache-${{ github.event.inputs.image }}
-          key: ${{ runner.os }}-buildx-${{ github.sha }}-${{ github.event.inputs.image }}
-          restore-keys: ${{ runner.os }}-buildx-${{ github.event.inputs.image }}
+          path: /tmp/.buildx-cache-${{ matrix.image }}
+          key: ${{ runner.os }}-buildx-${{ github.sha }}-${{ matrix.image }}
+          restore-keys: ${{ runner.os }}-buildx-${{ matrix.image }}
 
       - name: Build and push
+        id: docker_build
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./cmd/${{ github.event.inputs.image }}/Dockerfile
+          file: ./cmd/${{ matrix.image }}/Dockerfile
           push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ github.event.inputs.image }}:${{ github.event.inputs.tag }}
-            ${{ env.REGISTRY }}/${{ github.event.inputs.image }}:latest
-          cache-from: type=local,src=/tmp/.buildx-cache-${{ github.event.inputs.image }}
-          cache-to: type=local,mode=max,dest=/tmp/.buildx-cache-${{ github.event.inputs.image }}-new
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=local,src=/tmp/.buildx-cache-${{ matrix.image }}
+          cache-to: type=local,mode=max,dest=/tmp/.buildx-cache-${{ matrix.image }}-new
 
       - name: Refresh Cache
         env:
-          IMAGE_NAME: ${{ github.event.inputs.image }}
+          IMAGE_NAME: ${{ matrix.image }}
         run: |
           rm -rf "/tmp/.buildx-cache-${IMAGE_NAME}"
           mv "/tmp/.buildx-cache-${IMAGE_NAME}-new" "/tmp/.buildx-cache-${IMAGE_NAME}"
