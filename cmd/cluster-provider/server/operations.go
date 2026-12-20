@@ -10,6 +10,7 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
+	appclientset "github.com/argoproj/argo-cd/v3/pkg/client/clientset/versioned"
 )
 
 const (
@@ -21,6 +22,13 @@ type Deployment struct {
 	AvailableReplicas   int32  `json:"availableReplicas"`
 	UnavailableReplicas int32  `json:"unavailableReplicas"`
 }
+
+type Application struct {
+	Name                string `json:"name"`
+	Health              string `json:"health"`
+	Sync                string `json:"sync"`
+}
+
 type Server struct {
 	cluster_provider.ClusterProviderServer
 	dev        bool
@@ -73,6 +81,46 @@ func (server *Server) restConfig() (*rest.Config, error) {
 		loadingRules,
 		&clientcmd.ConfigOverrides{},
 	).ClientConfig()
+}
+
+func (server *Server) GetApplications(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetApplicationsResponse, error) {
+	club := message.GetClub()
+	resp := ""
+	config, err := server.restConfig()
+	if err != nil {
+		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("Error encountered while fetching rest config: %s", err)
+	}
+	clientset, err := appclientset.NewForConfig(config)
+
+	// Use the clientset to interact with the API.
+	opts := metav1.ListOptions{
+		LabelSelector: fmt.Sprintf("%s=%s", CLUB_LABEL, club),
+	}
+
+	// pods, err := clientset.CoreV1().Pods(metav1.NamespaceAll).List(ctx, opts)
+	applications, err := clientset.ArgoprojV1alpha1().Applications(metav1.NamespaceAll).List(ctx, opts)
+
+	if err != nil {
+		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("Error encountered: %s", err)
+	}
+
+	items := make([]Application, 0, len(applications.Items))
+	for _, d := range applications.Items {
+		items = append(items,
+			Application{
+				Name: d.Name,
+				Health: d.Status.Health.String(),
+				Sync: d.Status.Sync.String(),
+			})
+	}
+
+	respBytes, err := json.Marshal(items)
+	if err != nil {
+		return &cluster_provider.GetApplicationsResponse{}, fmt.Errorf("error encoding applications: %w", err)
+	}
+
+	resp = string(respBytes)
+	return &cluster_provider.GetApplicationsResponse{ResourcesResponse: resp}, nil
 }
 
 func (server *Server) GetDeployments(ctx context.Context, message *cluster_provider.DeploymentRequest) (*cluster_provider.GetDeploymentsResponse, error) {

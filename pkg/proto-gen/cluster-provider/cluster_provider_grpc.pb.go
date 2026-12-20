@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ClusterProvider_GetDeployments_FullMethodName = "/cluster_provider.ClusterProvider/GetDeployments"
+	ClusterProvider_GetDeployments_FullMethodName  = "/cluster_provider.ClusterProvider/GetDeployments"
+	ClusterProvider_GetApplications_FullMethodName = "/cluster_provider.ClusterProvider/GetApplications"
 )
 
 // ClusterProviderClient is the client API for ClusterProvider service.
@@ -27,7 +28,9 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ClusterProviderClient interface {
 	// Gets K8s Deployment data for a specified club
-	GetDeployments(ctx context.Context, in *DeploymentRequest, opts ...grpc.CallOption) (*GetDeploymentsResponse, error)
+	GetDeployments(ctx context.Context, in *ClubRessourcesRequest, opts ...grpc.CallOption) (*GetClubRessourcesResponse, error)
+	// Gets ArgoApp data for a specified club
+	GetApplications(ctx context.Context, in *ClubRessourcesRequest, opts ...grpc.CallOption) (*GetClubRessourcesResponse, error)
 }
 
 type clusterProviderClient struct {
@@ -38,10 +41,20 @@ func NewClusterProviderClient(cc grpc.ClientConnInterface) ClusterProviderClient
 	return &clusterProviderClient{cc}
 }
 
-func (c *clusterProviderClient) GetDeployments(ctx context.Context, in *DeploymentRequest, opts ...grpc.CallOption) (*GetDeploymentsResponse, error) {
+func (c *clusterProviderClient) GetDeployments(ctx context.Context, in *ClubRessourcesRequest, opts ...grpc.CallOption) (*GetClubRessourcesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetDeploymentsResponse)
+	out := new(GetClubRessourcesResponse)
 	err := c.cc.Invoke(ctx, ClusterProvider_GetDeployments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clusterProviderClient) GetApplications(ctx context.Context, in *ClubRessourcesRequest, opts ...grpc.CallOption) (*GetClubRessourcesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetClubRessourcesResponse)
+	err := c.cc.Invoke(ctx, ClusterProvider_GetApplications_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +66,9 @@ func (c *clusterProviderClient) GetDeployments(ctx context.Context, in *Deployme
 // for forward compatibility.
 type ClusterProviderServer interface {
 	// Gets K8s Deployment data for a specified club
-	GetDeployments(context.Context, *DeploymentRequest) (*GetDeploymentsResponse, error)
+	GetDeployments(context.Context, *ClubRessourcesRequest) (*GetClubRessourcesResponse, error)
+	// Gets ArgoApp data for a specified club
+	GetApplications(context.Context, *ClubRessourcesRequest) (*GetClubRessourcesResponse, error)
 	mustEmbedUnimplementedClusterProviderServer()
 }
 
@@ -64,8 +79,11 @@ type ClusterProviderServer interface {
 // pointer dereference when methods are called.
 type UnimplementedClusterProviderServer struct{}
 
-func (UnimplementedClusterProviderServer) GetDeployments(context.Context, *DeploymentRequest) (*GetDeploymentsResponse, error) {
+func (UnimplementedClusterProviderServer) GetDeployments(context.Context, *ClubRessourcesRequest) (*GetClubRessourcesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetDeployments not implemented")
+}
+func (UnimplementedClusterProviderServer) GetApplications(context.Context, *ClubRessourcesRequest) (*GetClubRessourcesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetApplications not implemented")
 }
 func (UnimplementedClusterProviderServer) mustEmbedUnimplementedClusterProviderServer() {}
 func (UnimplementedClusterProviderServer) testEmbeddedByValue()                         {}
@@ -89,7 +107,7 @@ func RegisterClusterProviderServer(s grpc.ServiceRegistrar, srv ClusterProviderS
 }
 
 func _ClusterProvider_GetDeployments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeploymentRequest)
+	in := new(ClubRessourcesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -101,7 +119,25 @@ func _ClusterProvider_GetDeployments_Handler(srv interface{}, ctx context.Contex
 		FullMethod: ClusterProvider_GetDeployments_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ClusterProviderServer).GetDeployments(ctx, req.(*DeploymentRequest))
+		return srv.(ClusterProviderServer).GetDeployments(ctx, req.(*ClubRessourcesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ClusterProvider_GetApplications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClubRessourcesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClusterProviderServer).GetApplications(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClusterProvider_GetApplications_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClusterProviderServer).GetApplications(ctx, req.(*ClubRessourcesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -116,6 +152,10 @@ var ClusterProvider_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetDeployments",
 			Handler:    _ClusterProvider_GetDeployments_Handler,
+		},
+		{
+			MethodName: "GetApplications",
+			Handler:    _ClusterProvider_GetApplications_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

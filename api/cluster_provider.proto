@@ -6,16 +6,17 @@ package cluster_provider;
 //import "provider.proto";
 
 
-message DeploymentRequest {
+message ClubRessourcesRequest {
 	string Club = 1;
 }
 
-message GetDeploymentsResponse {
+message GetClubRessourcesResponse {
     string ResourcesResponse = 1;
 }
 
-
 service ClusterProvider {
 	// Gets K8s Deployment data for a specified club
-	rpc GetDeployments(DeploymentRequest) returns (GetDeploymentsResponse);
+	rpc GetDeployments(ClubRessourcesRequest) returns (GetClubRessourcesResponse);
+	// Gets ArgoApp data for a specified club
+	rpc GetApplications(ClubRessourcesRequest) returns (GetClubRessourcesResponse);
 }

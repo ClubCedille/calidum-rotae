@@ -21,27 +21,27 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type DeploymentRequest struct {
+type ClubRessourcesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Club          string                 `protobuf:"bytes,1,opt,name=Club,proto3" json:"Club,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeploymentRequest) Reset() {
-	*x = DeploymentRequest{}
+func (x *ClubRessourcesRequest) Reset() {
+	*x = ClubRessourcesRequest{}
 	mi := &file_cluster_provider_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeploymentRequest) String() string {
+func (x *ClubRessourcesRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeploymentRequest) ProtoMessage() {}
+func (*ClubRessourcesRequest) ProtoMessage() {}
 
-func (x *DeploymentRequest) ProtoReflect() protoreflect.Message {
+func (x *ClubRessourcesRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_cluster_provider_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -53,39 +53,39 @@ func (x *DeploymentRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeploymentRequest.ProtoReflect.Descriptor instead.
-func (*DeploymentRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ClubRessourcesRequest.ProtoReflect.Descriptor instead.
+func (*ClubRessourcesRequest) Descriptor() ([]byte, []int) {
 	return file_cluster_provider_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *DeploymentRequest) GetClub() string {
+func (x *ClubRessourcesRequest) GetClub() string {
 	if x != nil {
 		return x.Club
 	}
 	return ""
 }
 
-type GetDeploymentsResponse struct {
+type GetClubRessourcesResponse struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ResourcesResponse string                 `protobuf:"bytes,1,opt,name=ResourcesResponse,proto3" json:"ResourcesResponse,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
 
-func (x *GetDeploymentsResponse) Reset() {
-	*x = GetDeploymentsResponse{}
+func (x *GetClubRessourcesResponse) Reset() {
+	*x = GetClubRessourcesResponse{}
 	mi := &file_cluster_provider_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetDeploymentsResponse) String() string {
+func (x *GetClubRessourcesResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetDeploymentsResponse) ProtoMessage() {}
+func (*GetClubRessourcesResponse) ProtoMessage() {}
 
-func (x *GetDeploymentsResponse) ProtoReflect() protoreflect.Message {
+func (x *GetClubRessourcesResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_cluster_provider_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -97,12 +97,12 @@ func (x *GetDeploymentsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetDeploymentsResponse.ProtoReflect.Descriptor instead.
-func (*GetDeploymentsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetClubRessourcesResponse.ProtoReflect.Descriptor instead.
+func (*GetClubRessourcesResponse) Descriptor() ([]byte, []int) {
 	return file_cluster_provider_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetDeploymentsResponse) GetResourcesResponse() string {
+func (x *GetClubRessourcesResponse) GetResourcesResponse() string {
 	if x != nil {
 		return x.ResourcesResponse
 	}
@@ -113,13 +113,14 @@ var File_cluster_provider_proto protoreflect.FileDescriptor
 
 const file_cluster_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x16cluster_provider.proto\x12\x10cluster_provider\"'\n" +
-	"\x11DeploymentRequest\x12\x12\n" +
-	"\x04Club\x18\x01 \x01(\tR\x04Club\"F\n" +
-	"\x16GetDeploymentsResponse\x12,\n" +
-	"\x11ResourcesResponse\x18\x01 \x01(\tR\x11ResourcesResponse2r\n" +
-	"\x0fClusterProvider\x12_\n" +
-	"\x0eGetDeployments\x12#.cluster_provider.DeploymentRequest\x1a(.cluster_provider.GetDeploymentsResponseB^Z\\github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider;cluster_providerb\x06proto3"
+	"\x16cluster_provider.proto\x12\x10cluster_provider\"+\n" +
+	"\x15ClubRessourcesRequest\x12\x12\n" +
+	"\x04Club\x18\x01 \x01(\tR\x04Club\"I\n" +
+	"\x19GetClubRessourcesResponse\x12,\n" +
+	"\x11ResourcesResponse\x18\x01 \x01(\tR\x11ResourcesResponse2\xe2\x01\n" +
+	"\x0fClusterProvider\x12f\n" +
+	"\x0eGetDeployments\x12'.cluster_provider.ClubRessourcesRequest\x1a+.cluster_provider.GetClubRessourcesResponse\x12g\n" +
+	"\x0fGetApplications\x12'.cluster_provider.ClubRessourcesRequest\x1a+.cluster_provider.GetClubRessourcesResponseB^Z\\github.com/clubcedille/calidum-rotae-backend/pkg/proto-gen/cluster-provider;cluster_providerb\x06proto3"
 
 var (
 	file_cluster_provider_proto_rawDescOnce sync.Once
@@ -135,14 +136,16 @@ func file_cluster_provider_proto_rawDescGZIP() []byte {
 
 var file_cluster_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_cluster_provider_proto_goTypes = []any{
-	(*DeploymentRequest)(nil),      // 0: cluster_provider.DeploymentRequest
-	(*GetDeploymentsResponse)(nil), // 1: cluster_provider.GetDeploymentsResponse
+	(*ClubRessourcesRequest)(nil),     // 0: cluster_provider.ClubRessourcesRequest
+	(*GetClubRessourcesResponse)(nil), // 1: cluster_provider.GetClubRessourcesResponse
 }
 var file_cluster_provider_proto_depIdxs = []int32{
-	0, // 0: cluster_provider.ClusterProvider.GetDeployments:input_type -> cluster_provider.DeploymentRequest
-	1, // 1: cluster_provider.ClusterProvider.GetDeployments:output_type -> cluster_provider.GetDeploymentsResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	0, // 0: cluster_provider.ClusterProvider.GetDeployments:input_type -> cluster_provider.ClubRessourcesRequest
+	0, // 1: cluster_provider.ClusterProvider.GetApplications:input_type -> cluster_provider.ClubRessourcesRequest
+	1, // 2: cluster_provider.ClusterProvider.GetDeployments:output_type -> cluster_provider.GetClubRessourcesResponse
+	1, // 3: cluster_provider.ClusterProvider.GetApplications:output_type -> cluster_provider.GetClubRessourcesResponse
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
