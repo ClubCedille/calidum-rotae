@@ -73,7 +73,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns the Kubernetes deployment status for a club as a JSON-encoded string.",
+                "description": "Returns the ArgoCD Application status for a club as a JSON-encoded string.",
                 "consumes": [
                     "application/json"
                 ],
@@ -83,7 +83,7 @@ const docTemplate = `{
                 "tags": [
                     "cluster"
                 ],
-                "summary": "Get club deployments",
+                "summary": "Get club Applications",
                 "parameters": [
                     {
                         "description": "Club to query",
@@ -97,7 +97,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "Deployment data",
+                        "description": "Application data",
                         "schema": {
                             "$ref": "#/definitions/server.Response"
                         }
